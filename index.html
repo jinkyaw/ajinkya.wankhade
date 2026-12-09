@@ -79,12 +79,77 @@ dd{color:var(--text)}
 .pill.plan{background:transparent;border:1px solid var(--line);color:var(--faint)}
 
 footer{margin-top:88px;padding-top:24px;border-top:1px solid var(--line);font:13px/1.6 var(--mono);color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
-@media print{body{font-size:12pt}.links a::after{content:""}main{padding:0}section{margin-top:28px}}
+/* tabs */
+.tabs{display:flex;gap:4px;padding:4px;margin-bottom:48px;border:1px solid var(--line);border-radius:10px;width:max-content;background:var(--surface)}
+.tabs a{text-decoration:none;font:500 14px/1 var(--sans);padding:9px 14px;border-radius:7px;color:var(--muted)}
+.tabs a[aria-selected="true"]{background:var(--text);color:var(--bg)}
+.tabs a:hover{color:var(--text)}
+.tabs a[aria-selected="true"]:hover{color:var(--bg)}
+.spark{display:inline-block;background:linear-gradient(90deg,#f97316,#ec4899,#8b5cf6,#f97316);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 4s linear infinite}
+@keyframes shimmer{to{background-position:300% 0}}
+.links .ask-link{color:var(--accent)}
+.links .ask-link::after{content:""}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* chat */
+.chat{border:1px solid var(--line);border-radius:14px;background:var(--surface);display:flex;flex-direction:column;height:min(640px,calc(100vh - 190px));min-height:460px;overflow:hidden}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.bot-id{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.3}
+.bot-id .sub{font-size:13px;color:var(--faint)}
+.avatar{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:700 12px/1 var(--mono);color:#fff;background:linear-gradient(135deg,#f97316,#ec4899 55%,#8b5cf6)}
+.proto{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;padding:5px 8px;border:1px dashed var(--line);border-radius:5px;color:var(--faint);cursor:help}
+.log{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.msg{max-width:88%;font-size:15.5px;line-height:1.6}
+.msg.user{align-self:flex-end;background:var(--text);color:var(--bg);padding:9px 14px;border-radius:14px 14px 4px 14px}
+.msg.bot{align-self:flex-start;display:flex;gap:10px}
+.msg.bot .avatar{flex:none;width:26px;height:26px;border-radius:7px;font-size:10px;margin-top:2px}
+.msg.bot .body p+p,.msg.bot .body p+ul,.msg.bot .body ul+p{margin-top:8px}
+.msg.bot .body ul{margin:6px 0 0 18px}
+.msg.bot .body li{margin-bottom:3px}
+.msg.bot .body a{color:var(--accent)}
+.cursor{display:inline-block;width:7px;height:1.05em;vertical-align:-2px;margin-left:2px;background:var(--accent);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.dots{display:inline-flex;gap:4px;padding:8px 0}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--faint);animation:bounce 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:none;opacity:.5}30%{transform:translateY(-4px);opacity:1}}
+.starters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 0 36px}
+.starters button{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;text-align:left;font:500 14px/1.4 var(--sans);padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s}
+.starters button i{font-style:normal;color:var(--faint)}
+.starters button:hover{border-color:var(--accent);transform:translateY(-1px)}
+.starters button:hover i{color:var(--accent)}
+@media(max-width:560px){.starters{grid-template-columns:1fr;margin-left:0}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 12px}
+.chips button{font:500 13px/1.2 var(--sans);padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s}
+.chips button:hover{border-color:var(--accent);transform:translateY(-1px)}
+.chips button:disabled{opacity:.5;cursor:default;transform:none}
+.ask-form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.ask-form input{flex:1;font:15px/1.4 var(--sans);padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);outline:none}
+.ask-form input:focus{border-color:var(--accent)}
+.ask-form button{width:44px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:700 18px/1 var(--sans);cursor:pointer}
+.ask-form button:disabled{opacity:.4;cursor:default}
+.fine{margin-top:12px;font:12px/1.5 var(--mono);color:var(--faint)}
+.fine a{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.spark,.cursor,.dots i{animation:none}.chips button{transition:none}}
+@media(max-width:560px){main{padding-top:28px}.tabs{margin-bottom:24px}.chat{height:calc(100dvh - 150px)}
+  .bot-id .sub{display:none}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:10px}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{flex:none}
+  .msg{max-width:94%}}
+
+@media print{.tabs,#view-ask{display:none}body{font-size:12pt}.links a::after{content:""}main{padding:0}section{margin-top:28px}}
 </style>
 </head>
 <body>
 <main>
 
+<nav class="tabs" role="tablist" aria-label="Views">
+  <a href="#" role="tab" id="tab-profile" aria-controls="view-profile" aria-selected="true">Profile</a>
+  <a href="#ask" role="tab" id="tab-ask" aria-controls="view-ask" aria-selected="false">Ask AjinkyaGPT <span class="spark" aria-hidden="true">✦</span></a>
+</nav>
+
+<div id="view-profile" role="tabpanel" aria-labelledby="tab-profile">
 <header>
   <div class="status"><i aria-hidden="true"></i>Open to Staff AI Engineer, FDE &amp; AI Platform roles · Pune / remote</div>
   <h1>Ajinkya Wankhade</h1>
@@ -98,6 +163,7 @@ footer{margin-top:88px;padding-top:24px;border-top:1px solid var(--line);font:13
     <a href="https://www.linkedin.com/in/ajinkya-wankhade90">linkedin</a>
     <a href="https://github.com/jinkyaw">github</a>
     <a href="https://medium.com/@ajinkyawankhade">writing</a>
+    <a href="#ask" class="ask-link">ask AjinkyaGPT ✦</a>
   </nav>
 </header>
 
@@ -184,11 +250,315 @@ footer{margin-top:88px;padding-top:24px;border-top:1px solid var(--line);font:13
   </ul>
 </section>
 
+</div>
+
+<section id="view-ask" class="ask" role="tabpanel" aria-labelledby="tab-ask" hidden>
+  <div class="chat">
+    <div class="chat-head">
+      <div class="bot-id"><span class="avatar" aria-hidden="true">A✦</span><div><strong>AjinkyaGPT</strong><div class="sub">Ask anything about Ajinkya's work</div></div></div>
+      <span class="proto" title="Answers come from knowledge.md, matched to your question and streamed. Real LLM + RAG version coming.">prototype</span>
+    </div>
+    <div id="log" class="log" aria-live="polite"></div>
+    <div id="chips" class="chips" aria-label="Suggested questions"></div>
+    <div id="ask-form" class="ask-form">
+      <label for="q" class="sr">Your question</label>
+      <input id="q" type="text" placeholder="Ask about his MCP work, stack, roles…" maxlength="200" autocomplete="off" enterkeyhint="send">
+      <button id="send" type="button" aria-label="Send">↑</button>
+    </div>
+  </div>
+  <p class="fine">Prototype: answers come from <a href="https://github.com/jinkyaw/ajinkya.wankhade/blob/master/knowledge.md">knowledge.md</a>, matched to your question and streamed. A real LLM + RAG version is next.</p>
+</section>
+
 <footer>
   <span>Ajinkya Wankhade · Pune, India</span>
   <span><a href="mailto:ajinkyawankhade90@gmail.com">ajinkyawankhade90@gmail.com</a></span>
 </footer>
 
 </main>
+<script type="text/markdown" id="kb">
+# AjinkyaGPT knowledge base
+
+<!--
+This file powers the "Ask AjinkyaGPT" tab on the site.
+Each entry starts with "## " and the question as it appears on a chip.
+  keywords: words or phrases that route a typed question to this entry
+  chip:     yes  -> shown as a suggested question
+Everything after those lines is the answer (light markdown: **bold**, [links](url), "- " lists).
+Edit this file to change what the bot says. No rebuild needed.
+-->
+
+## Who is Ajinkya?
+keywords: who, about, intro, introduce, summary, yourself, tell me, background, overview
+chip: yes
+
+Ajinkya Wankhade is a **Staff Software Engineer** in Pune, India, with **13+ years** of experience. He builds AI platforms that real teams use in production, not demos.
+
+Most recently he owned the **MCP tool server and multi-tenant access layer** behind a conversational AI platform serving **10K+ users across 25+ tenants** and **100K+ agent queries a week**. Before that came a decade of frontend and full-stack work, which is why he cares about the last mile: an agent is only useful if the product around it is fast, safe and trustworthy.
+
+## What did he build at Pattern?
+keywords: pattern, mcp, fastmcp, tool server, registry, platform, conversational, built, current, recent, last job, scale, users, tenants, queries
+chip: yes
+
+At Pattern (2021–2026) he owned the **Python FastMCP tool server**: the central tool registry every AI agent on the platform calls.
+
+- **Scale:** 10K+ users, 25+ tenants, 100K+ agent queries a week
+- **Outcome:** internal teams and brands get sales, history and forecast answers in chat instead of cross-checking Excel against the app
+- **Agent-to-UI path:** Hono and Vercel AI SDK with SSE streaming, an Express BFF and React Router, returning chart-ready payloads
+
+## How does he keep tenant data isolated?
+keywords: security, secure, isolation, isolated, tenant, multi-tenant, multitenant, access, auth, authorization, permissions, privilege, scope, credentials, data leak
+chip: yes
+
+An agent acting for one customer must never read another customer's data. He built:
+
+- **Per-request sessions** with caller-specific credentials
+- **Privilege checks** on every call
+- **Organization- and partner-scoped access**
+
+The design choice: isolation is enforced by the platform on every request, rather than trusted to each individual tool.
+
+## How does he test and evaluate AI agents?
+keywords: test, testing, eval, evals, evaluation, quality, reliability, reliable, stub, offline, ci, regression, hallucination
+chip: yes
+
+He added **stub-provider support** so agents can be built and evaluated offline: repeatable, cheap test runs without calling live models.
+
+He treats evals as an engineering layer, not an afterthought: a living dataset of real scenarios, task-level success criteria and automated regression checks before releases. His next open-source project, **ModelGauge**, is about exactly this.
+
+## Has he led teams or worked across teams?
+keywords: lead, leader, leadership, led, team, teams, mentor, mentored, mentoring, staff, cross-team, influence, conventions, architecture, monorepo, frontend platform
+chip: yes
+
+Yes. At Pattern he owned the **frontend architecture** for a pnpm monorepo of React/TypeScript apps and set **conventions adopted by 20+ engineers** across teams. He has **mentored 7+ engineers** and owned code review and release quality.
+
+He also shipped a predictive analytics tool that helped grow **daily users from 50K to 100K**.
+
+## What's his tech stack?
+keywords: stack, tech, technology, technologies, skills, languages, tools, python, typescript, react, node, go, golang, aws, kubernetes, frameworks
+chip: yes
+
+- **AI:** MCP / FastMCP, tool calling, Vercel AI SDK, SSE streaming, agent evaluation
+- **Languages:** TypeScript, JavaScript, Python
+- **Backend:** Node.js, Hono, Express, FastAPI, Django, PostgreSQL, MongoDB
+- **Frontend:** React, Next.js, React Router, Redux, pnpm monorepos
+- **Learning now:** Go, AWS, Kubernetes, LLM serving
+
+## What's his career path?
+keywords: career, experience, history, roles, jobs, worked, companies, globant, resume, cv, years, path, timeline
+chip: no
+
+- **2021–2026:** Staff Software Engineer, Pattern (AI platform, MCP tooling, multi-tenant access, frontend architecture)
+- **2017–2021:** Senior Software Engineer, Globant (invoicing, international payments and corporate cards for a European digital bank; "Star Performer" and "Pat on the Back" awards)
+- **2015–2017:** Senior Software Engineer, YuktaMedia and Innoway
+- **2013–2015:** Web Developer at Arsys, Application Support at CMC
+
+## What is he building right now?
+keywords: building, projects, project, open source, side project, github, portfolio, now, currently, supportops, copilot, gateway, modelgauge, rag
+chip: yes
+
+Three open-source projects, each shipping with tests, an eval suite, a design note and a README that states its limits:
+
+- **SupportOps Copilot** (starting Dec 2026): cited, streamed answers over a knowledge base, with human approval before any action
+- **LLM gateway in Go** (planned): OpenAI-compatible, with per-tenant keys, budgets, rate limits and a usage ledger
+- **ModelGauge** (planned): eval and release tooling with versioned datasets, retrieval metrics and a CI gate
+
+Follow along on [GitHub](https://github.com/jinkyaw).
+
+## What roles is he looking for?
+keywords: looking, roles, role, job, hire, hiring, available, availability, open to, position, opportunity, relocate, remote, location, notice, fde, forward deployed
+chip: yes
+
+He's open to **Staff-level AI Engineer, Forward Deployed Engineer and AI Platform** roles. He's based in Pune, India, and open to hybrid and remote roles.
+
+The fastest way to reach him is [email](mailto:ajinkyawankhade90@gmail.com).
+
+## Why should we hire him?
+keywords: why, hire him, convince, strengths, strength, unique, different, stand out, fit, value
+chip: no
+
+Three things, all from production work:
+
+- He has run AI agents **in production at scale** (100K+ queries a week), not just in notebooks
+- He knows the unglamorous parts that make agents safe: **tenant isolation, permissions, evals**
+- A decade of frontend and full-stack work means he can own the **whole path from agent to screen**
+
+## How do I contact him?
+keywords: contact, email, reach, talk, call, connect, linkedin, message, phone, get in touch
+chip: yes
+
+- **Email:** [ajinkyawankhade90@gmail.com](mailto:ajinkyawankhade90@gmail.com) (fastest)
+- **LinkedIn:** [ajinkya-wankhade90](https://www.linkedin.com/in/ajinkya-wankhade90)
+- **GitHub:** [jinkyaw](https://github.com/jinkyaw)
+
+## Is this a real AI?
+keywords: real ai, are you ai, llm, gpt, chatgpt, model, how does this work, how do you work, bot, prototype, fake
+chip: yes
+
+Honest answer: **not yet.** This is a prototype. Answers come from Ajinkya's notes in [knowledge.md](https://github.com/jinkyaw/ajinkya.wankhade/blob/master/knowledge.md), matched to your question and streamed like a chatbot.
+
+The next version will be a real **LLM with retrieval (RAG)** over the same file, with citations, behind a small serverless API.
+
+## fallback
+keywords:
+chip: no
+
+I don't have a good answer for that one yet. Try one of the suggested questions, or ask Ajinkya directly at [ajinkyawankhade90@gmail.com](mailto:ajinkyawankhade90@gmail.com).
+</script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const log = $('#log'), chips = $('#chips'), input = $('#q'), send = $('#send');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let kb = [], asked = new Set(), busy = false, loaded = null;
+
+  /* ---------- tabs (hash routing: #ask) ---------- */
+  function show(tab) {
+    const ask = tab === 'ask';
+    $('#view-profile').hidden = ask;
+    $('#view-ask').hidden = !ask;
+    $('#tab-profile').setAttribute('aria-selected', String(!ask));
+    $('#tab-ask').setAttribute('aria-selected', String(ask));
+    if (ask) { boot(); setTimeout(() => input.focus({ preventScroll: true }), 50); }
+    window.scrollTo(0, 0);
+  }
+  addEventListener('hashchange', () => show(location.hash === '#ask' ? 'ask' : 'profile'));
+  // Switch tabs in JS so it also works inside sandboxed previews, where "#ask" links can navigate the frame away.
+  document.querySelectorAll('a[href="#ask"], #tab-profile').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const tab = a.id === 'tab-profile' ? 'profile' : 'ask';
+    try { history.replaceState(null, '', tab === 'ask' ? '#ask' : location.pathname + location.search); } catch (_) { /* sandboxed: URL can't change */ }
+    show(tab);
+  }));
+
+  /* ---------- knowledge.md parser ---------- */
+  function parse(md) {
+    return md.split(/^## /m).slice(1).map((block) => {
+      const lines = block.split('\n');
+      const q = lines.shift().trim();
+      let keywords = [], chip = false, body = [];
+      for (const l of lines) {
+        const m = l.match(/^(keywords|chip):\s*(.*)$/i);
+        if (m && !body.length) {
+          if (m[1].toLowerCase() === 'keywords') keywords = m[2].split(',').map((k) => k.trim().toLowerCase()).filter(Boolean);
+          else chip = /^yes$/i.test(m[2].trim());
+        } else body.push(l);
+      }
+      return { q, keywords, chip, answer: body.join('\n').trim() };
+    });
+  }
+
+  /* ---------- matching: keyword + word overlap ---------- */
+  const STOP = new Set('a an the is are was were do does did he his him i me my you your it of to in on for and or with what whats how who why can could would about tell please this that at as be by from has have'.split(' '));
+  const words = (s) => s.toLowerCase().replace(/[^a-z0-9+\s-]/g, ' ').split(/\s+/).filter((w) => w && !STOP.has(w));
+  function match(text) {
+    const t = ' ' + text.toLowerCase().replace(/[^a-z0-9+\s-]/g, ' ') + ' ';
+    const qw = new Set(words(text));
+    let best = null, bestScore = 0;
+    for (const e of kb) {
+      if (e.q === 'fallback') continue;
+      let s = 0;
+      for (const k of e.keywords) {
+        if (k.includes(' ') ? t.includes(' ' + k + ' ') || t.includes(k) : qw.has(k) || qw.has(k + 's')) s += k.includes(' ') ? 3 : 2;
+      }
+      for (const w of words(e.q)) if (qw.has(w)) s += 1;
+      if (s > bestScore) { bestScore = s; best = e; }
+    }
+    return bestScore >= 2 ? best : kb.find((e) => e.q === 'fallback');
+  }
+
+  /* ---------- tiny, safe markdown ---------- */
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const inline = (s) => esc(s)
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\[([^\]]+)\]\(((?:https?:|mailto:)[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+  function md(src) {
+    return src.split(/\n{2,}/).map((para) => {
+      const ls = para.split('\n');
+      if (ls.every((l) => /^- /.test(l))) return '<ul>' + ls.map((l) => '<li>' + inline(l.slice(2)) + '</li>').join('') + '</ul>';
+      return '<p>' + ls.map(inline).join('<br>') + '</p>';
+    }).join('');
+  }
+
+  /* ---------- UI ---------- */
+  const scroll = () => { log.scrollTop = log.scrollHeight; };
+  function addUser(text) {
+    const d = document.createElement('div'); d.className = 'msg user'; d.textContent = text; log.appendChild(d); scroll();
+  }
+  function addBot() {
+    const d = document.createElement('div'); d.className = 'msg bot';
+    d.innerHTML = '<span class="avatar" aria-hidden="true">A✦</span><div class="body"><span class="dots" aria-label="Thinking"><i></i><i></i><i></i></span></div>';
+    log.appendChild(d); scroll(); return d.querySelector('.body');
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function stream(el, text) {
+    await sleep(reduce ? 0 : 450 + Math.random() * 350);          // "thinking"
+    if (reduce) { el.innerHTML = md(text); scroll(); return; }
+    const tokens = text.match(/\s+|[^\s]+/g) || [];
+    let out = '';
+    for (let i = 0; i < tokens.length; i++) {
+      out += tokens[i];
+      if (i % 2 === 0 || i === tokens.length - 1) {
+        el.innerHTML = md(out) + '<span class="cursor"></span>';
+        // put the cursor inside the last block so it trails the text
+        const last = el.lastElementChild?.previousElementSibling;
+        if (last) (last.querySelector('li:last-child') || last).appendChild(el.lastElementChild);
+        scroll();
+        await sleep(14 + Math.random() * 22);
+      }
+    }
+    el.innerHTML = md(text); scroll();
+  }
+  function renderChips() {
+    chips.innerHTML = '';
+    const pool = kb.filter((e) => e.chip && !asked.has(e.q));
+    (pool.length ? pool : kb.filter((e) => e.chip)).slice(0, 4).forEach((e) => {
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = e.q; b.disabled = busy;
+      b.addEventListener('click', () => ask(e.q, e)); chips.appendChild(b);
+    });
+  }
+  async function ask(text, entry) {
+    if (busy || !text.trim()) return;
+    busy = true; send.disabled = true;
+    const starters = log.querySelector('.starters'); if (starters) starters.remove();
+    renderChips();
+    addUser(text);
+    const e = entry || match(text);
+    asked.add(e.q);
+    await stream(addBot(), e.answer);
+    busy = false; send.disabled = false; renderChips();
+  }
+  function submit() { const t = input.value; if (!t.trim()) return; input.value = ''; ask(t); }
+  send.addEventListener('click', submit);
+  input.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); submit(); } });
+
+  /* ---------- boot once ---------- */
+  function boot() {
+    if (loaded) return;
+    // Built-in copy of knowledge.md: works offline, in previews and without any network request.
+    kb = parse($('#kb').textContent);
+    // On the live site, prefer the latest knowledge.md if it loads.
+    loaded = fetch('knowledge.md', { cache: 'no-cache' })
+      .then((r) => (r.ok ? r.text() : Promise.reject()))
+      .then((t) => { const fresh = parse(t); if (fresh.length) kb = fresh; })
+      .catch(() => {});
+
+    const hello = addBot();
+    hello.innerHTML = md("Hi! I'm **AjinkyaGPT**, a prototype assistant that knows Ajinkya's work. Tap a question to start, or type your own.");
+    const grid = document.createElement('div'); grid.className = 'starters';
+    kb.filter((e) => e.chip).slice(0, 4).forEach((e) => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.innerHTML = '<span>' + esc(e.q) + '</span><i aria-hidden="true">↗</i>';
+      b.addEventListener('click', () => ask(e.q, e)); grid.appendChild(b);
+    });
+    log.appendChild(grid);
+    asked.clear();
+    kb.filter((e) => e.chip).slice(0, 4).forEach((e) => asked.add(e.q)); // chips row shows *other* questions
+    renderChips();
+    asked.clear();
+  }
+
+  show(location.hash === '#ask' ? 'ask' : 'profile');
+})();
+</script>
 </body>
 </html>
