@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ajinkya Wankhade · 3D World</title>
+<meta name="description" content="Drive through Ajinkya Wankhade's portfolio in an interactive 3D world.">
+<meta name="theme-color" content="#05060a">
+<style>
+:root{--bg:#05060a;--text:#eef0f4;--muted:#9aa1ad;--faint:#5d6370;--line:rgba(255,255,255,.1);
+  --a1:#fb923c;--a2:#ec4899;--a3:#8b5cf6;--a4:#22d3ee;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+  --sans:ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font:15px/1.6 var(--sans);-webkit-font-smoothing:antialiased;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+a{color:inherit}
+.mono{font-family:var(--mono)}
+.glass{background:rgba(10,12,18,.62);border:1px solid var(--line);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:12px}
+
+/* HUD */
+.hud{position:fixed;pointer-events:none;z-index:5}
+.hud .glass{pointer-events:auto}
+#brand{top:16px;left:16px;padding:10px 14px}
+#brand b{font:700 13px/1 var(--mono);letter-spacing:.12em}
+#brand b span{background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));-webkit-background-clip:text;background-clip:text;color:transparent}
+#brand small{display:block;margin-top:4px;font:12px/1.2 var(--mono);color:var(--muted)}
+#back{top:16px;right:16px}
+#back a{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;text-decoration:none;font:500 13px/1 var(--mono);color:var(--text)}
+#back a:hover{color:var(--a1)}
+#speed{left:16px;bottom:16px;padding:10px 14px;font:12px/1.4 var(--mono);color:var(--muted)}
+#speed b{display:block;font:700 26px/1 var(--mono);color:var(--text)}
+#hint{left:50%;bottom:16px;transform:translateX(-50%);padding:9px 14px;font:12px/1.4 var(--mono);color:var(--muted);white-space:nowrap}
+#hint kbd{font:inherit;color:var(--text);border:1px solid var(--line);border-radius:4px;padding:1px 5px;margin:0 2px}
+#mapbox{right:16px;bottom:16px;padding:8px}
+#map{display:block;width:132px;height:132px}
+#prompt{left:50%;bottom:76px;transform:translate(-50%,0) scale(.9);opacity:0;transition:opacity .2s,transform .2s;text-align:center}
+#prompt.on{opacity:1;transform:translate(-50%,0) scale(1)}
+#prompt button{pointer-events:auto;cursor:pointer;border:0;padding:12px 18px;border-radius:12px;font:600 14px/1 var(--sans);color:#fff;background:linear-gradient(90deg,var(--a1),var(--a2) 60%,var(--a3));box-shadow:0 10px 40px rgba(236,72,153,.35)}
+#prompt small{display:block;margin-top:8px;font:12px/1 var(--mono);color:var(--muted)}
+
+/* touch controls */
+#touch{left:0;right:0;bottom:84px;display:none;justify-content:space-between;padding:0 16px}
+#touch .pad{display:flex;gap:10px;pointer-events:auto}
+#touch button{width:64px;height:64px;border-radius:16px;border:1px solid var(--line);background:rgba(15,17,24,.6);color:var(--text);font:700 22px/1 var(--sans);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#touch button.on{background:rgba(251,146,60,.25);border-color:var(--a1)}
+@media (hover:none) and (pointer:coarse){#touch{display:flex}#hint{display:none}#mapbox{bottom:auto;top:70px}#map{width:96px;height:96px}#speed{bottom:auto;top:92px}#prompt{bottom:168px}}
+
+/* intro + modal */
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at center,rgba(5,6,10,.55),rgba(5,6,10,.92))}
+.overlay[hidden]{display:none}
+.panel{width:min(560px,100%);max-height:min(80vh,720px);overflow:auto;padding:28px;border-radius:18px;background:rgba(12,14,20,.88);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.panel .eyebrow{font:600 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase}
+.panel h1,.panel h2{font-size:1.7rem;line-height:1.15;letter-spacing:-.02em;margin:10px 0 12px}
+.panel p{color:var(--muted)}
+.panel p+p{margin-top:10px}
+.panel strong{color:var(--text);font-weight:600}
+.panel ul{list-style:none;margin-top:14px}
+.panel li{padding:12px 0;border-top:1px solid var(--line)}
+.panel li:first-child{border-top:0}
+.panel li .t{font:12px/1.4 var(--mono);color:var(--faint)}
+.panel li b{display:block;color:var(--text)}
+.panel li span{color:var(--muted);font-size:.95rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tags i{font:normal 500 12px/1 var(--mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;color:var(--text)}
+.tags i b{color:var(--a1)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:11px 16px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--text);font:600 14px/1 var(--sans);text-decoration:none}
+.btn:hover{border-color:var(--a1)}
+.btn.primary{border:0;color:#fff;background:linear-gradient(90deg,var(--a1),var(--a2) 60%,var(--a3))}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin-top:16px;font:13px/1.5 var(--mono);color:var(--muted)}
+.keys kbd{font:inherit;color:var(--text)}
+.close{float:right;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--muted);width:34px;height:34px;border-radius:9px;font:18px/1 var(--sans)}
+.close:hover{color:var(--text);border-color:var(--a1)}
+#fallback{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:24px;z-index:30;background:var(--bg)}
+@media (prefers-reduced-motion:reduce){#prompt{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="3D world. Drive to glowing sectors to open About, Experience, Projects and Contact."></canvas>
+
+<div class="hud" id="brand"><div class="glass" style="padding:10px 14px"><b><span>AJINKYA</span>.WORLD</b><small>drive to a glowing sector</small></div></div>
+<div class="hud" id="back"><div class="glass"><a href="./">← exit 3D</a></div></div>
+<div class="hud" id="speed"><div class="glass" style="padding:10px 14px"><b id="kmh">0</b>km/h</div></div>
+<div class="hud" id="hint"><div class="glass" style="padding:9px 14px"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows to drive · <kbd>E</kbd> open · <kbd>R</kbd> reset</div></div>
+<div class="hud" id="mapbox"><div class="glass" style="padding:8px"><canvas id="map" width="264" height="264" aria-hidden="true"></canvas></div></div>
+<div class="hud" id="prompt"><button id="open" type="button">Open</button><small id="openhint">press E</small></div>
+<div class="hud" id="touch">
+  <div class="pad"><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
+  <div class="pad"><button data-k="back" aria-label="Brake or reverse">▼</button><button data-k="fwd" aria-label="Accelerate">▲</button></div>
+</div>
+
+<div class="overlay" id="intro">
+  <div class="panel">
+    <div class="eyebrow" style="color:var(--a1)">Interactive portfolio</div>
+    <h1>Ajinkya Wankhade, in 3D</h1>
+    <p>Drive through a small world. Each glowing sector holds part of my story: <strong>About</strong>, <strong>Experience</strong>, <strong>Projects</strong> and <strong>Contact</strong>.</p>
+    <div class="keys">
+      <kbd>W / ↑</kbd><span>accelerate</span>
+      <kbd>S / ↓</kbd><span>brake, reverse</span>
+      <kbd>A D / ← →</kbd><span>steer</span>
+      <kbd>E / Enter</kbd><span>open a sector</span>
+      <kbd>R</kbd><span>back to start</span>
+    </div>
+    <p style="margin-top:12px;font-size:13px">On a phone, use the on-screen pads.</p>
+    <div class="row"><button class="btn primary" id="start" type="button">Start driving →</button><a class="btn" href="./">Classic site</a></div>
+  </div>
+</div>
+
+<div class="overlay" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="panel"><button class="close" id="close" type="button" aria-label="Close">×</button><div id="m-body"></div></div>
+</div>
+
+<div id="fallback"><div><h2 style="margin-bottom:8px">3D isn't available on this device</h2><p style="color:var(--muted)">Your browser doesn't support WebGL.</p><p style="margin-top:16px"><a class="btn primary" href="./">Open the classic site</a></p></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+
+/* ------------------------------------------------------------------ content */
+const SECTORS = [
+  { id:'about', label:'ABOUT', color:0xfb923c, css:'#fb923c', x:0, z:-46, html:`
+    <div class="eyebrow" style="color:#fb923c">Sector 01 · About</div>
+    <h2 id="m-title">Staff Software Engineer, AI platforms</h2>
+    <p>I build AI systems that real teams use in production, not demos.</p>
+    <p>I owned the <strong>MCP tool server and multi-tenant access layer</strong> behind a conversational AI platform. Before that, a decade of frontend and full-stack work, which is why I care about the last mile: an agent is only useful if the product around it is fast, safe and trustworthy.</p>
+    <div class="tags"><i><b>13+</b> years</i><i><b>10K+</b> users</i><i><b>25+</b> tenants</i><i><b>100K+</b> agent queries / week</i></div>
+    <p style="margin-top:14px">Pune, India · open to Staff AI Engineer, FDE and AI Platform roles.</p>` },
+  { id:'experience', label:'EXPERIENCE', color:0xec4899, css:'#ec4899', x:52, z:-98, html:`
+    <div class="eyebrow" style="color:#ec4899">Sector 02 · Career log</div>
+    <h2 id="m-title">Experience</h2>
+    <ul>
+      <li><div class="t">2021 – 2026</div><b>Staff Software Engineer · Pattern</b><span>MCP tool server, tenant-scoped access, frontend architecture for a React/TypeScript monorepo; conventions adopted by 20+ engineers; mentored 7+.</span></li>
+      <li><div class="t">2017 – 2021</div><b>Senior Software Engineer · Globant</b><span>Invoicing, international payments and corporate cards for a European digital bank; Arcserve cloud console. "Star Performer" award.</span></li>
+      <li><div class="t">2015 – 2017</div><b>Senior Software Engineer · YuktaMedia, Innoway</b><span>Ad and revenue operations platform; web apps and data models.</span></li>
+      <li><div class="t">2013 – 2015</div><b>Web Developer · Arsys · Application Support · CMC</b><span>Where it started.</span></li>
+    </ul>` },
+  { id:'projects', label:'PROJECTS', color:0x8b5cf6, css:'#8b5cf6', x:-52, z:-98, html:`
+    <div class="eyebrow" style="color:#8b5cf6">Sector 03 · Selected work</div>
+    <h2 id="m-title">Projects</h2>
+    <ul>
+      <li><b>Shared MCP tool server</b><span>One central tool registry every agent calls; answers arrive in chat as chart-ready data. 100K+ agent queries a week.</span></li>
+      <li><b>Tenant-scoped access for AI agents</b><span>Per-request sessions, privilege checks, organization- and partner-scoped access.</span></li>
+      <li><b>Offline agent evaluation</b><span>Stub providers so agents can be built and evaluated without live models.</span></li>
+      <li><b>Predictive analytics tool</b><span>Helped grow daily users from 50K to 100K.</span></li>
+    </ul>
+    <div class="eyebrow" style="color:var(--faint);margin-top:18px">Building now</div>
+    <ul>
+      <li><b>SupportOps Copilot</b> <span>· Dec 2026. Cited, streamed answers with human approval.</span></li>
+      <li><b>LLM gateway in Go</b> <span>· planned. Per-tenant keys, budgets, rate limits.</span></li>
+      <li><b>ModelGauge</b> <span>· planned. Eval and release tooling with a CI gate.</span></li>
+    </ul>` },
+  { id:'contact', label:'CONTACT', color:0x22d3ee, css:'#22d3ee', x:0, z:-150, html:`
+    <div class="eyebrow" style="color:#22d3ee">Sector 04 · Contact</div>
+    <h2 id="m-title">Let's talk</h2>
+    <p>Email is the fastest way to reach me.</p>
+    <div class="row">
+      <a class="btn primary" href="mailto:ajinkyawankhade90@gmail.com">ajinkyawankhade90@gmail.com</a>
+      <a class="btn" href="https://www.linkedin.com/in/ajinkya-wankhade90" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="btn" href="https://github.com/jinkyaw" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="btn" href="./#ask">Ask AjinkyaGPT ✦</a>
+    </div>` },
+];
+
+/* ------------------------------------------------------------------ renderer */
+const canvas = document.getElementById('c');
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+} catch (e) {
+  document.getElementById('fallback').style.display = 'grid';
+  document.getElementById('intro').hidden = true;
+  throw e;
+}
+const mobile = matchMedia('(hover:none) and (pointer:coarse)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const BG = new THREE.Color(0x05060a);
+scene.background = BG;
+scene.fog = new THREE.Fog(BG, 40, 170);
+
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 400);
+camera.position.set(0, 6, 14);
+
+scene.add(new THREE.HemisphereLight(0x8b9bff, 0x0a0a12, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 0.6); sun.position.set(20, 40, 10); scene.add(sun);
+
+/* ------------------------------------------------------------------ infinite grid */
+const gridMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { uCar: { value: new THREE.Vector3() }, uTime: { value: 0 } },
+  vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `
+    varying vec3 vW; uniform vec3 uCar; uniform float uTime;
+    float grid(vec2 p, float s){ vec2 c=p/s; vec2 g=abs(fract(c-.5)-.5)/fwidth(c); return 1.-min(min(g.x,g.y),1.); }
+    void main(){
+      float minor = grid(vW.xz, 4.), major = grid(vW.xz, 20.);
+      float d = length(vW.xz - uCar.xz);
+      float fade = 1. - smoothstep(30., 150., d);
+      float pulse = .5 + .5*sin(d*.18 - uTime*2.2);
+      vec3 cMinor = vec3(.20,.22,.32), cMajor = mix(vec3(.55,.36,.98), vec3(.98,.57,.24), pulse*.35);
+      vec3 col = cMinor*minor*.6 + cMajor*major;
+      float a = clamp(minor*.35 + major*.85, 0., 1.) * fade;
+      float near = 1. - smoothstep(0., 9., d);               // soft glow under the car
+      col += vec3(.98,.45,.25)*near*.25; a = max(a, near*.18);
+      gl_FragColor = vec4(col, a);
+    }`,
+});
+const grid = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), gridMat);
+grid.rotation.x = -Math.PI / 2;
+scene.add(grid);
+
+/* ------------------------------------------------------------------ helpers */
+function labelSprite(text, css) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+  const g = c.getContext('2d');
+  g.font = '700 64px ui-monospace, Menlo, Consolas, monospace';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = css; g.shadowBlur = 24; g.fillStyle = css; g.fillText(text, 256, 64);
+  g.shadowBlur = 0; g.fillStyle = '#ffffff'; g.fillText(text, 256, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, transparent: true, depthWrite: false, fog: false }));
+  s.scale.set(12, 3, 1); return s;
+}
+
+/* ------------------------------------------------------------------ sectors */
+const RADIUS = 9;
+const sectorObjs = SECTORS.map((s) => {
+  const g = new THREE.Group(); g.position.set(s.x, 0, s.z);
+  const add = { blending: THREE.AdditiveBlending, transparent: true, depthWrite: false };
+  const ring = new THREE.Mesh(new THREE.RingGeometry(RADIUS - .5, RADIUS, 96), new THREE.MeshBasicMaterial({ color: s.color, side: THREE.DoubleSide, ...add, opacity: .9 }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .02; g.add(ring);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(RADIUS - .5, 64), new THREE.MeshBasicMaterial({ color: s.color, ...add, opacity: .07 }));
+  disc.rotation.x = -Math.PI / 2; disc.position.y = .015; g.add(disc);
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(RADIUS - .6, RADIUS - .6, 30, 64, 1, true), new THREE.MeshBasicMaterial({ color: s.color, ...add, opacity: .06, side: THREE.DoubleSide }));
+  beam.position.y = 15; g.add(beam);
+  const gem = new THREE.Mesh(new THREE.OctahedronGeometry(1.2, 0), new THREE.MeshStandardMaterial({ color: s.color, emissive: s.color, emissiveIntensity: 1.4, metalness: .3, roughness: .25, flatShading: true }));
+  gem.position.y = 9; g.add(gem);
+  const wire = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.OctahedronGeometry(1.8, 0)), new THREE.LineBasicMaterial({ color: s.color, transparent: true, opacity: .55 }));
+  wire.position.y = 9; g.add(wire);
+  const label = labelSprite(s.label, s.css); label.position.y = 13; g.add(label);
+  const light = new THREE.PointLight(s.color, 30, 26, 2); light.position.y = 4; g.add(light);
+  scene.add(g);
+  return { ...s, group: g, ring, beam, gem, wire };
+});
+
+/* scenery: neon pylons for depth (instanced = one draw call) */
+{
+  const N = 140, geo = new THREE.BoxGeometry(1, 1, 1);
+  const mat = new THREE.MeshStandardMaterial({ color: 0x141827, emissive: 0x1b1340, emissiveIntensity: .6, metalness: .6, roughness: .4 });
+  const inst = new THREE.InstancedMesh(geo, mat, N), m = new THREE.Matrix4(), rnd = mulberry(7);
+  let i = 0;
+  while (i < N) {
+    const x = (rnd() - .5) * 360, z = (rnd() - .5) * 360 - 60;
+    if (Math.hypot(x, z) < 24 || SECTORS.some((s) => Math.hypot(x - s.x, z - s.z) < 18)) continue;
+    const h = 1 + rnd() * rnd() * 14, w = .6 + rnd() * 1.6;
+    m.compose(new THREE.Vector3(x, h / 2, z), new THREE.Quaternion(), new THREE.Vector3(w, h, w));
+    inst.setMatrixAt(i++, m);
+  }
+  scene.add(inst);
+  const caps = new THREE.InstancedMesh(new THREE.BoxGeometry(1, .08, 1), new THREE.MeshBasicMaterial({ color: 0x8b5cf6, transparent: true, opacity: .8 }), N);
+  for (let k = 0; k < N; k++) { inst.getMatrixAt(k, m); const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); m.decompose(p, q, sc); caps.setMatrixAt(k, new THREE.Matrix4().compose(new THREE.Vector3(p.x, sc.y + .04, p.z), q, new THREE.Vector3(sc.x, 1, sc.z))); }
+  scene.add(caps);
+}
+function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ------------------------------------------------------------------ car */
+const car = new THREE.Group(); scene.add(car);
+{
+  const body = new THREE.MeshStandardMaterial({ color: 0x15171f, metalness: .75, roughness: .3 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x0b0d14, metalness: .9, roughness: .1, emissive: 0x111a33, emissiveIntensity: .5 });
+  const neon = new THREE.MeshBasicMaterial({ color: 0xfb923c });
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.2, .55, 4.4), body); chassis.position.y = .7; car.add(chassis);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.7, .55, 2), glass); cabin.position.set(0, 1.22, .25); car.add(cabin);
+  const spoiler = new THREE.Mesh(new THREE.BoxGeometry(2.1, .08, .45), body); spoiler.position.set(0, 1.25, 2.05); car.add(spoiler);
+  for (const sx of [-.9, .9]) {
+    const head = new THREE.Mesh(new THREE.BoxGeometry(.5, .12, .05), new THREE.MeshBasicMaterial({ color: 0xffffff })); head.position.set(sx, .78, -2.22); car.add(head);
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(.6, .1, .05), new THREE.MeshBasicMaterial({ color: 0xff2d55 })); tail.position.set(sx, .82, 2.22); car.add(tail);
+  }
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(2.24, .05, 4.44), neon); strip.position.y = .45; car.add(strip);
+  const under = new THREE.PointLight(0xfb923c, 12, 8, 2); under.position.y = .3; car.add(under);
+  const beamL = new THREE.SpotLight(0xffffff, 60, 40, .45, .5, 1.5); beamL.position.set(0, .9, -2.2); beamL.target.position.set(0, 0, -14); car.add(beamL, beamL.target);
+  const wheelGeo = new THREE.CylinderGeometry(.42, .42, .36, 20); wheelGeo.rotateZ(Math.PI / 2);
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x07080c, roughness: .8 });
+  car.userData.wheels = [];
+  for (const [x, z] of [[-1.1, -1.45], [1.1, -1.45], [-1.1, 1.45], [1.1, 1.45]]) {
+    const w = new THREE.Mesh(wheelGeo, wheelMat); w.position.set(x, .42, z); car.add(w); car.userData.wheels.push(w);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(.3, .03, 6, 20), neon); rim.rotation.y = Math.PI / 2; rim.position.set(x + Math.sign(x) * .19, .42, z); car.add(rim);
+  }
+}
+
+/* ------------------------------------------------------------------ input */
+const keys = { fwd: false, back: false, left: false, right: false };
+const KEYMAP = { KeyW: 'fwd', ArrowUp: 'fwd', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right' };
+let started = false, paused = true;
+addEventListener('keydown', (e) => {
+  if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); }
+  if (e.code === 'Escape' && !modal.hidden) closeModal();
+  if ((e.code === 'KeyE' || e.code === 'Enter') && !paused && active) { openModal(active); e.preventDefault(); }
+  if (e.code === 'Enter' && !started) start();
+  if (e.code === 'KeyR' && !paused) reset();
+});
+addEventListener('keyup', (e) => { if (KEYMAP[e.code]) keys[KEYMAP[e.code]] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+document.querySelectorAll('#touch button').forEach((b) => {
+  const k = b.dataset.k;
+  const on = (e) => { e.preventDefault(); keys[k] = true; b.classList.add('on'); };
+  const off = (e) => { e.preventDefault(); keys[k] = false; b.classList.remove('on'); };
+  b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('pointerleave', off);
+});
+
+/* ------------------------------------------------------------------ UI */
+const $ = (s) => document.querySelector(s);
+const intro = $('#intro'), modal = $('#modal'), prompt = $('#prompt'), openBtn = $('#open');
+$('#openhint').textContent = mobile ? 'tap to open' : 'press E';
+function start() { started = true; paused = false; intro.hidden = true; canvas.focus?.(); }
+$('#start').addEventListener('click', start);
+function openModal(s) {
+  paused = true; for (const k in keys) keys[k] = false;
+  $('#m-body').innerHTML = s.html; modal.hidden = false; $('#close').focus();
+  visited.add(s.id);
+}
+function closeModal() { modal.hidden = true; paused = false; }
+$('#close').addEventListener('click', closeModal);
+modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+openBtn.addEventListener('click', () => active && openModal(active));
+
+/* ------------------------------------------------------------------ physics + loop */
+const state = { x: 0, z: 0, heading: 0, speed: 0 };
+const MAX = 34, REV = -12, ACC = 26, BRAKE = 44, DRAG = 9, TURN = 2.1;
+let active = null; const visited = new Set();
+function reset() { Object.assign(state, { x: 0, z: 0, heading: 0, speed: 0 }); }
+
+const clock = new THREE.Clock(), fwd = new THREE.Vector3(), camTarget = new THREE.Vector3(), lookAt = new THREE.Vector3();
+const kmh = $('#kmh'), map = $('#map').getContext('2d');
+
+function step(dt) {
+  if (!paused) {
+    if (keys.fwd) state.speed += (state.speed < 0 ? BRAKE : ACC) * dt;
+    else if (keys.back) state.speed -= (state.speed > 0 ? BRAKE : ACC * .7) * dt;
+    else state.speed -= Math.sign(state.speed) * Math.min(Math.abs(state.speed), DRAG * dt);
+    state.speed = THREE.MathUtils.clamp(state.speed, REV, MAX);
+    const steer = (keys.left ? 1 : 0) - (keys.right ? 1 : 0);
+    const grip = THREE.MathUtils.clamp(state.speed / 10, -1, 1);
+    state.heading += steer * TURN * grip * dt;
+  } else {
+    state.speed *= Math.pow(.02, dt);                      // glide to a stop under a modal
+  }
+  fwd.set(-Math.sin(state.heading), 0, -Math.cos(state.heading));
+  state.x += fwd.x * state.speed * dt; state.z += fwd.z * state.speed * dt;
+  // soft boundary: a 190-unit circle around the sectors, so nobody gets lost
+  const cx = state.x, cz = state.z + 80, r = Math.hypot(cx, cz);
+  if (r > 190) { state.x = cx * 190 / r; state.z = cz * 190 / r - 80; state.speed *= .9; }
+
+  car.position.set(state.x, 0, state.z);
+  car.rotation.y = state.heading;
+  const steerVis = ((keys.left ? 1 : 0) - (keys.right ? 1 : 0)) * .08 * Math.min(1, Math.abs(state.speed) / 8);
+  car.rotation.z = THREE.MathUtils.lerp(car.rotation.z, steerVis, .1);
+  for (const w of car.userData.wheels) w.rotation.x -= state.speed * dt / .42;
+
+  // chase camera
+  const back = 11 + Math.abs(state.speed) * .08;
+  camTarget.set(state.x - fwd.x * back, 5.2 + Math.abs(state.speed) * .03, state.z - fwd.z * back);
+  camera.position.lerp(camTarget, 1 - Math.exp(-dt * 4));
+  lookAt.set(state.x + fwd.x * 6, 1.2, state.z + fwd.z * 6);
+  camera.lookAt(lookAt);
+  const targetFov = 60 + Math.abs(state.speed) * .35;
+  if (Math.abs(camera.fov - targetFov) > .05) { camera.fov += (targetFov - camera.fov) * .08; camera.updateProjectionMatrix(); }
+
+  grid.position.set(Math.round(state.x / 20) * 20, 0, Math.round(state.z / 20) * 20);
+  gridMat.uniforms.uCar.value.copy(car.position);
+
+  // sectors: animate + detect
+  const t = clock.elapsedTime; let near = null;
+  for (const s of sectorObjs) {
+    s.gem.rotation.y = t * .9; s.gem.position.y = 9 + Math.sin(t * 1.6 + s.x) * .35;
+    s.wire.rotation.y = -t * .5; s.wire.position.y = s.gem.position.y;
+    const d = Math.hypot(state.x - s.x, state.z - s.z);
+    const inside = d < RADIUS;
+    s.ring.material.opacity = inside ? 1 : .55 + .35 * Math.sin(t * 3 + s.z);
+    s.beam.material.opacity = inside ? .14 : .05;
+    if (inside) near = s;
+  }
+  if (near !== active) {
+    active = near;
+    prompt.classList.toggle('on', !!active);
+    if (active) { openBtn.textContent = 'Open ' + active.label.charAt(0) + active.label.slice(1).toLowerCase(); openBtn.style.background = `linear-gradient(90deg, ${active.css}, #ec4899)`; }
+  }
+  kmh.textContent = Math.round(Math.abs(state.speed) * 3.6);
+  drawMap();
+}
+
+function drawMap() {
+  const W = 264, S = 1.05;                                 // px per world unit (map is car-centred)
+  map.clearRect(0, 0, W, W);
+  map.save(); map.translate(W / 2, W / 2);
+  map.strokeStyle = 'rgba(255,255,255,.08)'; map.lineWidth = 2;
+  map.beginPath(); map.arc(0, 0, W / 2 - 4, 0, Math.PI * 2); map.stroke();
+  for (const s of sectorObjs) {
+    let dx = (s.x - state.x) * S, dz = (s.z - state.z) * S;
+    const len = Math.hypot(dx, dz), max = W / 2 - 16;
+    if (len > max) { dx *= max / len; dz *= max / len; }
+    map.fillStyle = s.css; map.globalAlpha = visited.has(s.id) ? .55 : 1;
+    map.beginPath(); map.arc(dx, dz, 9, 0, Math.PI * 2); map.fill();
+    map.globalAlpha = 1; map.fillStyle = '#fff'; map.font = '700 16px ui-monospace, monospace'; map.textAlign = 'center';
+    map.fillText(s.label[0], dx, dz + 6);
+  }
+  map.rotate(-state.heading);
+  map.fillStyle = '#fff'; map.beginPath(); map.moveTo(0, -12); map.lineTo(8, 9); map.lineTo(0, 4); map.lineTo(-8, 9); map.closePath(); map.fill();
+  map.restore();
+}
+
+function loop() {
+  const dt = Math.min(clock.getDelta(), 1 / 20);
+  gridMat.uniforms.uTime.value = clock.elapsedTime;
+  step(dt);
+  renderer.render(scene, camera);
+  requestAnimationFrame(loop);
+}
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) for (const k in keys) keys[k] = false; });
+window.__world = { state, keys, sectors: SECTORS, openModal, get active() { return active; } };   // handy for testing
+loop();
+</script>
+</body>
+</html>
